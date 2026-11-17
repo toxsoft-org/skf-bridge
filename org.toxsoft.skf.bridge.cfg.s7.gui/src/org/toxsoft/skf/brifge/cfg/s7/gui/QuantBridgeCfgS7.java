@@ -5,7 +5,9 @@ import org.toxsoft.core.tsgui.bricks.quant.*;
 import org.toxsoft.core.tsgui.valed.impl.*;
 import org.toxsoft.core.tslib.utils.valobj.*;
 import org.toxsoft.skf.bridge.cfg.opcua.gui.types.*;
+import org.toxsoft.skf.brifge.cfg.s7.gui.km5.*;
 import org.toxsoft.skf.brifge.cfg.s7.gui.type.*;
+import org.toxsoft.uskat.core.gui.km5.*;
 
 /**
  * The library quant.
@@ -26,7 +28,7 @@ public class QuantBridgeCfgS7
     TsValobjUtils.registerKeeperIfNone( GuiS7DataBlock.KEEPER_ID, GuiS7DataBlock.KEEPER );
     TsValobjUtils.registerKeeperIfNone( GuiS7TagKeeper.KEEPER_ID, GuiS7TagKeeper.KEEPER );
 
-    // KM5Utils.registerContributorCreator( KM5ModbusContributor.CREATOR );
+    KM5Utils.registerContributorCreator( KM5S7Contributor.CREATOR );
   }
 
   @Override
@@ -45,7 +47,7 @@ public class QuantBridgeCfgS7
     // IM5Domain m5 = aWinContext.get( IM5Domain.class );
     // m5.addModel( new VtReportParamM5Model() );
 
-    ValedControlFactoriesRegistry vcReg = aWinContext.get( ValedControlFactoriesRegistry.class );
+    // ValedControlFactoriesRegistry vcReg = aWinContext.get( ValedControlFactoriesRegistry.class );
     // vcReg.registerFactory( ValedModbusDeviceEditor.FACTORY );
     // vcReg.registerFactory( ValedAvValobjModbusDeviceEditor.FACTORY );
   }

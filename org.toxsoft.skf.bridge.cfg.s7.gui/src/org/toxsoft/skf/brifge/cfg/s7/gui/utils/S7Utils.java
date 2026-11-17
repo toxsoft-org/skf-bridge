@@ -1,12 +1,18 @@
 package org.toxsoft.skf.brifge.cfg.s7.gui.utils;
 
+import static org.toxsoft.core.tslib.av.impl.AvUtils.*;
+
 import java.util.regex.*;
 
 import org.jopendocument.dom.spreadsheet.*;
 import org.toxsoft.core.tslib.av.*;
+import org.toxsoft.core.tslib.av.list.*;
+import org.toxsoft.core.tslib.coll.*;
+import org.toxsoft.core.tslib.coll.impl.*;
 import org.toxsoft.core.tslib.gw.gwid.*;
 import org.toxsoft.core.tslib.utils.errors.*;
 import org.toxsoft.core.tslib.utils.logs.impl.*;
+import org.toxsoft.skf.brifge.cfg.s7.gui.type.*;
 
 import ru.toxsoft.l2.thd.opc.*;
 
@@ -254,6 +260,28 @@ public class S7Utils {
 
   private S7Utils() {
     // nop
+  }
+
+  /**
+   * Convert list of {@link GuiS7Tag} to IAvList
+   *
+   * @param aNodeList list of {@link GuiS7Tag }
+   * @return IAvList
+   */
+  public static IAvList convertToAtomicList( IList<GuiS7Tag> aNodeList ) {
+    IAvListEdit result = new AvList( new ElemArrayList<>() );
+    for( GuiS7Tag node : aNodeList ) {
+      result.add( avValobj( node, GuiS7TagKeeper.KEEPER, GuiS7TagKeeper.KEEPER_ID ) );
+    }
+    return result;
+  }
+
+  public static IList<GuiS7Tag> convertToS7TagList( IAvList aAtomicList ) {
+    IListEdit<GuiS7Tag> result = new ElemArrayList<>();
+    for( IAtomicValue val : aAtomicList ) {
+      result.add( val.asValobj() );
+    }
+    return result;
   }
 
   @SuppressWarnings( { "javadoc", "nls" } )

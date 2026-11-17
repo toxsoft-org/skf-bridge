@@ -39,9 +39,6 @@ public class S7ToS5CfgDocM5LifecycleManager
     newDoc.setCfgFilesPrefix( cfgFileNameVal.asString().trim() );
     newDoc.setL2Path( pathToL2Val.asValobj() );
 
-    IList<IStringList> props = aValues.get( S7ToS5CfgDocM5Model.ADDITIONAL_PROPERTIES );
-    newDoc.setProperties( props );
-
     master().saveCfgDoc( newDoc );
 
     return newDoc;
@@ -62,9 +59,6 @@ public class S7ToS5CfgDocM5LifecycleManager
 
     origDoc.setCfgFilesPrefix( cfgFileNameVal.asString().trim() );
     origDoc.setL2Path( pathToL2Val.asValobj() );
-
-    IList<IStringList> props = aValues.get( S7ToS5CfgDocM5Model.ADDITIONAL_PROPERTIES );
-    origDoc.setProperties( props );
 
     master().saveCfgDoc( origDoc );
 

@@ -73,6 +73,13 @@ public class GuiS7Tag {
   }
 
   /**
+   * @return tag's device
+   */
+  public GuiS7Device getS7Device() {
+    return dataBlock.getS7Device();
+  }
+
+  /**
    * @return tag's DB
    */
   public GuiS7DataBlock getDataBlock() {

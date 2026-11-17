@@ -26,7 +26,7 @@ public class S7ToS5CfgDocM5Model
   /**
    * Model ID.
    */
-  public static final String MODEL_ID = "bridge.cfg.modbus.m5.ModbusToS5CfgDocM5Model"; //$NON-NLS-1$
+  public static final String MODEL_ID = "bridge.cfg.s7.m5.S7ToS5CfgDocM5Model"; //$NON-NLS-1$
 
   /**
    * Field {@link S7ToS5CfgDoc#id()}
@@ -99,52 +99,13 @@ public class S7ToS5CfgDocM5Model
       };
 
   /**
-   * Attribute {@link S7ToS5CfgDoc#getProperties() } additional properties to modify generated cfg files
-   */
-  public static final IM5MultiModownFieldDef<S7ToS5CfgDoc, IStringList> ADDITIONAL_PROPERTIES =
-      new M5MultiModownFieldDef<>( FID_ADDITIONAL_PROPERTIES, StringPropertiesM5Model.MODEL_ID ) {
-
-        @Override
-        protected void doInit() {
-          setNameAndDescription( STR_BRIDGE_ADD_PROPERTIES, STR_BRIDGE_ADD_PROPERTIES_D );
-          setFlags( M5FF_COLUMN | M5FF_DETAIL );
-          // пропишем сразу стандартный продюсер
-          // IStringListEdit dfltProducer = new StringArrayList();
-          // dfltProducer.add( "javaClassName" );
-          // dfltProducer.add( "org.toxsoft.l2.thd.opc.ua.milo.OpcUaMiloDriverProducer" );
-          // dfltProducer.add( "dev" );
-          // IListEdit<IStringList> dfltProps = new ElemArrayList<IStringList>();
-          // dfltProps.add( dfltProducer );
-          // setDefaultValue( dfltProps );
-          // задаем нормальный размер!
-          tsContext().params().setInt( IValedControlConstants.OPDEF_VERTICAL_SPAN, 3 );
-        }
-
-        protected IList<IStringList> doGetFieldValue( S7ToS5CfgDoc aEntity ) {
-          return aEntity.getProperties();
-        }
-
-        protected String doGetFieldValueName( S7ToS5CfgDoc aEntity ) {
-          IList<IStringList> props = aEntity.getProperties();
-          StringBuilder result = new StringBuilder();
-
-          for( IStringList prop : props ) {
-            result.append( prop.first() );
-            result.append( ", " ); //$NON-NLS-1$
-          }
-
-          return result.toString();
-        }
-      };
-
-  /**
    * Constructor.
    */
   public S7ToS5CfgDocM5Model() {
     super( MODEL_ID, S7ToS5CfgDoc.class );
     // прячем никому не нужный ID
     ID.setFlags( M5FF_HIDDEN | M5FF_INVARIANT );
-    addFieldDefs( ID, NAME, PATH_TO_L2, CFG_FILE_NAME, DESCRIPTION, ADDITIONAL_PROPERTIES );
+    addFieldDefs( ID, NAME, PATH_TO_L2, CFG_FILE_NAME, DESCRIPTION );
 
   }
 }

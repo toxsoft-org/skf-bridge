@@ -112,26 +112,48 @@ public class GuiS7Device
   }
 
   /**
+   * @return IP address of S7 device
+   */
+  public String getIP() {
+    return S7DeviceOptionsUtils.OP_TCP_IP_ADDRESS.getValue( getDeviceOptValues() ).asString();
+  }
+
+  /**
+   * @return rack of S7 device
+   */
+  public int getRack() {
+    return S7DeviceOptionsUtils.OP_RACK.getValue( getDeviceOptValues() ).asInt();
+  }
+
+  /**
+   * @return slot of S7 device
+   */
+  public int getSlot() {
+    return S7DeviceOptionsUtils.OP_SLOT.getValue( getDeviceOptValues() ).asInt();
+  }
+
+  /**
    * Returns identifier of S7 connection
    *
    * @return String - identifier of S7 connection
    */
-  // public String getDeviceS7ConnectionId() {
-  // StringBuilder result = new StringBuilder();
-  // result.append( "tcp" );
-  //
-  // String ipAddress = S7DeviceOptionsUtils.OP_TCP_IP_ADDRESS.getValue( getDeviceOptValues() ).asString();
-  // int rack = S7DeviceOptionsUtils.OP_RACK.getValue( getDeviceOptValues() ).asInt();
-  // int slot = S7DeviceOptionsUtils.OP_SLOT.getValue( getDeviceOptValues() ).asInt();
-  //
-  // result.append( "_" );
-  // result.append( ipAddress );
-  // result.append( "_" );
-  // result.append( rack );
-  // result.append( "_" );
-  // result.append( slot );
-  // return result.toString().replace( ".", "_" );
-  // }
+  @SuppressWarnings( "nls" )
+  public String getDeviceS7ConnectionId() {
+    StringBuilder result = new StringBuilder();
+    result.append( "tcp" );
+
+    String ipAddress = S7DeviceOptionsUtils.OP_TCP_IP_ADDRESS.getValue( getDeviceOptValues() ).asString();
+    int rack = S7DeviceOptionsUtils.OP_RACK.getValue( getDeviceOptValues() ).asInt();
+    int slot = S7DeviceOptionsUtils.OP_SLOT.getValue( getDeviceOptValues() ).asInt();
+
+    result.append( "_" );
+    result.append( ipAddress );
+    result.append( "_" );
+    result.append( rack );
+    result.append( "_" );
+    result.append( slot );
+    return result.toString().replace( ".", "_" );
+  }
 
   /**
    * Returns device identifier forming from its connection options

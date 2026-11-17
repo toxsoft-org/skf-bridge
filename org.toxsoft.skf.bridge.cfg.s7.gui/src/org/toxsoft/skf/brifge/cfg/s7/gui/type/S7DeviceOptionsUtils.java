@@ -56,8 +56,8 @@ public interface S7DeviceOptionsUtils {
   static IOptionSet getParamDefaultValues() {
     OptionSet defaultVals = new OptionSet();
 
-    IList<IDataDef> paramDefenitions = S7DeviceOptionsUtils.getParamDefinitions();
-    for( IDataDef dDef : paramDefenitions ) {
+    IList<IDataDef> paramDefinitions = S7DeviceOptionsUtils.getParamDefinitions();
+    for( IDataDef dDef : paramDefinitions ) {
       dDef.setValue( defaultVals, dDef.defaultValue() );
     }
     return defaultVals;

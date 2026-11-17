@@ -17,6 +17,7 @@ import org.toxsoft.skf.bridge.cfg.opcua.gui.km5.*;
 import org.toxsoft.skf.bridge.cfg.opcua.gui.types.*;
 import org.toxsoft.skf.bridge.cfg.opcua.gui.utils.*;
 import org.toxsoft.skf.brifge.cfg.s7.gui.type.*;
+import org.toxsoft.skf.brifge.cfg.s7.gui.utils.*;
 
 /**
  * Single SIMATIC S7-USkat bridge configuration.
@@ -74,23 +75,6 @@ public class S7ToS5CfgDoc
             aSw.writeEol();
           }
 
-          IList<IStringList> properties = aEntity.getProperties();
-
-          // Properties
-          if( properties.size() > 0 ) {
-            // props count
-            aSw.writeInt( properties.size() );
-            aSw.writeSeparatorChar();
-            aSw.writeEol();
-
-            for( int i = 0; i < properties.size(); i++ ) {
-              // one prop
-              StringListKeeper.KEEPER.write( aSw, properties.get( i ) );
-              aSw.writeSeparatorChar();
-              aSw.writeEol();
-            }
-          }
-
           aSw.writeQuotedString( CHECK_DOC );
           aSw.decNewLine();
         }
@@ -122,54 +106,10 @@ public class S7ToS5CfgDoc
             units.add( unit );
           }
 
-          // if( !aSr.readQuotedString().equals( CHECK_DOC ) ) {
-          // LoggerUtils.errorLogger().error( LOG_ERR_READING_CONFIG );
-          // }
-
-          IListEdit<IStringList> properties = new ElemArrayList<>();
-
-          // для совместимости с предыдущей версией
-          try {
-            String line = aSr.readUntilDelimiter();
-            if( line.equals( "\"" + CHECK_DOC + "\"" ) ) {
-              System.out.println( "For debug:  empty properties" );
-            }
-            else {
-              try {
-                // свойства
-                int propsCount = Integer.parseInt( line.trim() );// aSr.readInt();
-                aSr.ensureSeparatorChar();
-
-                for( int i = 0; i < propsCount; i++ ) {
-                  // one prop
-                  IStringList prop = StringListKeeper.KEEPER.read( aSr );
-                  aSr.ensureSeparatorChar();
-                  properties.add( prop );
-                }
-
-                System.out.println( "For debug: props count = " + propsCount );
-
-                aSr.ensureString( "\"" + CHECK_DOC + "\"" );
-              }
-              catch( Exception ee ) {
-                // для совместимости с предыдущей версией
-
-                System.out.println( "Error Doc Read" );
-              }
-            }
-            // aSr.ensureString( "\"" + CHECK_DOC + "\"" );
-            // aSr.readQuotedString();
-
-          }
-          catch( Exception e ) {
-            System.out.println( "Error Doc Read" );
-          }
-
           S7ToS5CfgDoc result = new S7ToS5CfgDoc( id, name, descr );
           result.dataCfgUnits = units;
           result.setL2Path( l2Path );
           result.setCfgFilesPrefix( cfgFileName );
-          result.setProperties( properties );
           return result;
         }
       };
@@ -182,7 +122,7 @@ public class S7ToS5CfgDoc
   /**
    * List of nodes cfgs.
    */
-  private IStringMapEdit<GuiS7DataBlock> nodesCfgs = new StringMap<>();
+  private IStringMapEdit<GuiS7Tag> nodesCfgs = new StringMap<>();
 
   /**
    * Доп свойства
@@ -260,20 +200,12 @@ public class S7ToS5CfgDoc
     dataCfgUnits.remove( aDataUnit );
   }
 
-  public IList<IStringList> getProperties() {
-    return properties;
-  }
-
-  public void setProperties( IList<IStringList> aProperties ) {
-    properties = new ElemArrayList<>( aProperties );
-  }
-
   /**
    * Returns list of configurations for all node existed in document (and may be more - configs are not deleted)
    *
    * @return IList - list of configurations for all node existed in document
    */
-  public IList<GuiS7DataBlock> getNodesCfgs() {
+  public IList<GuiS7Tag> getNodesCfgs() {
     // ensureNodesCfgs( aContext );
     return nodesCfgs.values();
   }
@@ -283,9 +215,9 @@ public class S7ToS5CfgDoc
    *
    * @param aNodesCfgs - added nodes {@link GuiS7DataBlock}
    */
-  public void setNodesCfgs( IList<GuiS7DataBlock> aNodesCfgs ) {
+  public void setNodesCfgs( IList<GuiS7Tag> aNodesCfgs ) {
     nodesCfgs.clear();
-    for( GuiS7DataBlock cfg : aNodesCfgs ) {
+    for( GuiS7Tag cfg : aNodesCfgs ) {
       // String mapKey = String.format( MAP_KEY_FORMAT_STR, cfg.getAddress().getIP().getHostAddress(),
       // Integer.valueOf( cfg.getAddress().getPort() ), cfg.getRequestType().name(),
       // Integer.valueOf( cfg.getRegister() ) );
@@ -301,11 +233,11 @@ public class S7ToS5CfgDoc
   public void ensureNodesCfgs() {
     nodesCfgs.clear();
     for( OpcToS5DataCfgUnit unit : dataCfgUnits ) {
-      IList<GuiS7DataBlock> nodes = OpcUaUtils.convertToNodesList( unit.getDataNodes2() );
+      IList<GuiS7Tag> nodes = S7Utils.convertToS7TagList( unit.getDataNodes2() );
       ECfgUnitType type = unit.getTypeOfCfgUnit();
 
       for( int i = 0; i < nodes.size(); i++ ) {
-        GuiS7DataBlock node = nodes.get( i );
+        GuiS7Tag node = nodes.get( i );
         // FIXME
         // node.setOutput( type == ECfgUnitType.COMMAND );
 

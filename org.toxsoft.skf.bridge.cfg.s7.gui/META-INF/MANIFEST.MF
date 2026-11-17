@@ -24,5 +24,6 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.toxsoft.skf.brifge.cfg.s7.gui
 Bundle-ActivationPolicy: lazy
 Import-Package: ru.toxsoft.l2.thd.opc
-Export-Package: org.toxsoft.skf.brifge.cfg.s7.gui.panels,
+Export-Package: org.toxsoft.skf.brifge.cfg.s7.gui,
+ org.toxsoft.skf.brifge.cfg.s7.gui.panels,
  org.toxsoft.skf.brifge.cfg.s7.gui.utils
