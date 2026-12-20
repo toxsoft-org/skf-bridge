@@ -35,7 +35,7 @@ public class GuiS7Tag {
     dataBlock = aGuiS7DataBlock;
     tagKind = aTagKind;
     bufferOffset = aBufferOffset;
-    bufferSize = aBufferOffset;
+    bufferSize = aBufferSize;
     valueType = aValueType;
   }
 

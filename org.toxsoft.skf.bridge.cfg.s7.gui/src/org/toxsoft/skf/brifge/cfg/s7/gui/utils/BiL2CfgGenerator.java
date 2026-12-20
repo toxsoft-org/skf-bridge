@@ -199,6 +199,9 @@ public class BiL2CfgGenerator {
     if( aGuiS7Tag.getValueType().equals( EAtomicType.BOOLEAN ) ) {
       tagOpSet.setInt( BIT_NUMBER, aGuiS7Tag.getBitNumber() );
     }
+    if( aGuiS7Tag.getValueType().equals( EAtomicType.INTEGER ) ) {
+      tagOpSet.setInt( VAL_BUF_SIZE, aGuiS7Tag.getBufferSize() );
+    }
 
     IAvTree tagTree =
         AvTree.createSingleAvTree( String.format( TAG_DEF_FORMAT, aGuiS7Tag.getId() ), tagOpSet, IStringMap.EMPTY );
