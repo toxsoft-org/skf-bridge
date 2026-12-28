@@ -270,8 +270,14 @@ public class GwidsForCfgM5Model
         if( selUgwi == null ) {
           return null;
         }
-        retVal = Gwid.createAttr( UgwiKindRriAttr.getClassId( selUgwi ), UgwiKindRriAttr.getObjStrid( selUgwi ),
-            UgwiKindRriAttr.getAttrId( selUgwi ) );
+        // 2026-12-28 mvk ---+++
+        // retVal = Gwid.createAttr( UgwiKindRriAttr.getClassId( selUgwi ), UgwiKindRriAttr.getObjStrid( selUgwi ),
+        // UgwiKindRriAttr.getAttrId( selUgwi ) );
+        IdChain chain = IdChain.of( selUgwi.essence() );
+        String classId = chain.get( UgwiKindRriAttr.IDX_CLASS_ID );
+        String strid = chain.get( UgwiKindRriAttr.IDX_OBJ_STRID );
+        String attrId = chain.get( UgwiKindRriAttr.IDX_ATTR_ID );
+        retVal = Gwid.createAttr( classId, strid, attrId );
         break;
       default:
         break;
