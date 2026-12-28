@@ -281,7 +281,7 @@ public class OpcUaUtils {
         TsDialogUtils.info( shell, MSG_CONFIG_FILE_DEVCFG_CREATED, selectedFileName );
       }
       catch( Exception e ) {
-        LoggerUtils.errorLogger().error( e );
+        LoggerUtils.error( e );
         TsDialogUtils.error( shell, e );
       }
     }
@@ -442,7 +442,7 @@ public class OpcUaUtils {
         TsDialogUtils.info( shell, MSG_CONFIG_FILE_DLMCFG_CREATED, selectedFileName );
       }
       catch( Exception e ) {
-        LoggerUtils.errorLogger().error( e );
+        LoggerUtils.error( e );
         TsDialogUtils.error( shell, e );
       }
     }
@@ -500,7 +500,7 @@ public class OpcUaUtils {
         TsDialogUtils.info( shell, MSG_CONFIG_FILE_DLMCFG_CREATED, selectedFileName );
       }
       catch( Exception e ) {
-        LoggerUtils.errorLogger().error( e );
+        LoggerUtils.error( e );
         TsDialogUtils.error( shell, e );
       }
     }
@@ -547,7 +547,7 @@ public class OpcUaUtils {
       return client;
     }
     catch( Exception ex ) {
-      LoggerUtils.errorLogger().error( ex );
+      LoggerUtils.error( ex );
       return null;
     }
 
@@ -671,7 +671,7 @@ public class OpcUaUtils {
       retVal = TypeUtil.getBackingClass( aEntity.getDataType() );
     }
     catch( Exception ex ) {
-      LoggerUtils.errorLogger().error( ex );
+      LoggerUtils.error( ex );
     }
     // dima 29.02.24 на Siemens верхний метод срабатывает не всегда, а нижний работает
     if( retVal == null ) {
