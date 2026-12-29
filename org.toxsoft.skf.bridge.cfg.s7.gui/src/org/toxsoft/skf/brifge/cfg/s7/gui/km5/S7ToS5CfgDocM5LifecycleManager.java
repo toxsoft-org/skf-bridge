@@ -4,7 +4,6 @@ import org.toxsoft.core.tsgui.m5.*;
 import org.toxsoft.core.tsgui.m5.model.impl.*;
 import org.toxsoft.core.tslib.av.*;
 import org.toxsoft.core.tslib.coll.*;
-import org.toxsoft.core.tslib.coll.primtypes.*;
 import org.toxsoft.skf.bridge.cfg.modbus.gui.utils.*;
 import org.toxsoft.skf.brifge.cfg.s7.gui.utils.*;
 
@@ -35,9 +34,16 @@ public class S7ToS5CfgDocM5LifecycleManager
 
     IAtomicValue cfgFileNameVal = aValues.get( S7ToS5CfgDocM5Model.CFG_FILE_NAME );
     IAtomicValue pathToL2Val = aValues.get( S7ToS5CfgDocM5Model.PATH_TO_L2 );
+    IAtomicValue ipAddr = aValues.get( S7ToS5CfgDocM5Model.FID_DEVICE_IP );
+    IAtomicValue rack = aValues.get( S7ToS5CfgDocM5Model.FID_RACK );
+    IAtomicValue slot = aValues.get( S7ToS5CfgDocM5Model.FID_SLOT );
 
     newDoc.setCfgFilesPrefix( cfgFileNameVal.asString().trim() );
     newDoc.setL2Path( pathToL2Val.asValobj() );
+
+    newDoc.setIP_address( ipAddr.asString() );
+    newDoc.setRack( rack.asInt() );
+    newDoc.setSlot( slot.asInt() );
 
     master().saveCfgDoc( newDoc );
 
@@ -56,9 +62,15 @@ public class S7ToS5CfgDocM5LifecycleManager
 
     IAtomicValue cfgFileNameVal = aValues.get( S7ToS5CfgDocM5Model.CFG_FILE_NAME );
     IAtomicValue pathToL2Val = aValues.get( S7ToS5CfgDocM5Model.PATH_TO_L2 );
+    IAtomicValue ipAddr = aValues.get( S7ToS5CfgDocM5Model.FID_DEVICE_IP );
+    IAtomicValue rack = aValues.get( S7ToS5CfgDocM5Model.FID_RACK );
+    IAtomicValue slot = aValues.get( S7ToS5CfgDocM5Model.FID_SLOT );
 
     origDoc.setCfgFilesPrefix( cfgFileNameVal.asString().trim() );
     origDoc.setL2Path( pathToL2Val.asValobj() );
+    origDoc.setIP_address( ipAddr.asString() );
+    origDoc.setRack( rack.asInt() );
+    origDoc.setSlot( slot.asInt() );
 
     master().saveCfgDoc( origDoc );
 

@@ -135,7 +135,7 @@ public class ModbusToS5CfgDocEditorPanel
             ModbusToS5CfgDoc selDoc = selectedItem();
             switch( aActionId ) {
               case ACTID_EDIT_UNITS:
-                editOpcCfgDoc( selDoc );
+                editModbusCfgDoc( selDoc );
                 break;
               default:
                 break;
@@ -155,7 +155,7 @@ public class ModbusToS5CfgDocEditorPanel
 
   }
 
-  protected void editOpcCfgDoc( ModbusToS5CfgDoc aSelDoc ) {
+  protected void editModbusCfgDoc( ModbusToS5CfgDoc aSelDoc ) {
     // if configuration is already edited, activate item and return
     CTabItem tabItem = tabItemsMap.findByKey( aSelDoc );
     if( tabItem != null ) {

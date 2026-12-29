@@ -40,4 +40,26 @@ public interface ISkBridgeCfgS7GuiSharedResources {
   String STR_S7NODE_VALUE_TYPE       = "type of value";
   String STR_S7NODE_VALUE_TYPE_D     = "Type of value";
 
+  /**
+   * {@link IPackageConstants}
+   */
+  String STR_CREATE_FROM_FILE        = "create from *.ods";
+  String STR_CREATE_FROM_FILE_D      = "Create configuration from *.ods file";
+  String STR_ACT_FILTER_BY_ADDRESS   = "filter by IP";
+  String STR_ACT_FILTER_BY_ADDRESS_D = "Filter list of items bi IP address";
+
+  String STR_TAB_DATA_BINDINGS   = "S7 tag <-> Gwid";
+  String STR_TAB_DATA_BINDINGS_D = "logical link S7 tag to USkat Gwid";
+  String STR_TAB_S7_DEVICES      = "S7 devices";
+  String STR_TAB_S7_DEVICES_D    = "Simatic S7 devices to communicate with";
+
+  /**
+   * {@link S7ToS5CfgDocEditorPanel}
+   */
+  String STR_SELECT_MULTI_COPY_DEST_SKID   = "Select destination S7 device";
+  String STR_SELECT_MULTI_COPY_DEST_SKID_D = "Select S7 device as a destination for multi-item copying";
+  String FMT_FILTERED_DEVICE_ADDRESS       = "By IP address: %s";
+  String FMT_FILTERED_DEVICE_ADDRESS_D     =
+      "The list displays data bindings that are supplied from the address '%s' only";
+
 }

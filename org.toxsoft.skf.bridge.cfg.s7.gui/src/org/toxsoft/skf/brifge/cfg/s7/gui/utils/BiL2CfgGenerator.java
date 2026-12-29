@@ -278,14 +278,16 @@ public class BiL2CfgGenerator {
 
   /**
    * По ранее введенным метаданным создает конфигурационный файл "biS7.devcfg
+   *
+   * @param aDestFile - полный путь к файлу *.devcfg
    */
-  public static void generateDevCfgFile() {
+  public static void generateDevCfgFile( String aDestFile ) {
 
     String TMP_DEST_FILE = "destDevFile.tmp"; //$NON-NLS-1$
     File tmpFile = new File( TMP_DEST_FILE );
     AvTreeKeeper.KEEPER.write( tmpFile, devcfgTree() );
     try {
-      PinsConfigFileFormatter.format( TMP_DEST_FILE, "biS7.devcfg", DEV_CONFIG_STR, true );
+      PinsConfigFileFormatter.format( TMP_DEST_FILE, aDestFile, DEV_CONFIG_STR, true );
     }
     catch( IOException ex ) {
       LoggerUtils.error( ex );
@@ -294,8 +296,10 @@ public class BiL2CfgGenerator {
 
   /**
    * По ранее введенным метаданным создает конфигурационный файл "biS7.devcfg
+   *
+   * @param aDestFile - полный путь к файлу конфигурации DLM
    */
-  public static void generateDlmCfgFile() {
+  public static void generateDlmCfgFile( String aDestFile ) {
     IAvTree dlmconfigTree = OpcToS5DataCfgConverter.convertToDlmCfgTree( units, null, aNodeEntity -> {
       GuiS7Tag nodeid = aNodeEntity.asValobj();
       return new Pair<>( nodeid.getDataBlock().getS7Device().id(), nodeid.getId() );
@@ -305,7 +309,7 @@ public class BiL2CfgGenerator {
 
     String DLM_CONFIG_STR = "DlmConfig = "; //$NON-NLS-1$
     try {
-      PinsConfigFileFormatter.format( TMP_DEST_FILE, "biS7.dlmcfg", DLM_CONFIG_STR, true );
+      PinsConfigFileFormatter.format( TMP_DEST_FILE, aDestFile, DLM_CONFIG_STR, true );
     }
     catch( IOException ex ) {
       LoggerUtils.error( ex );
@@ -319,20 +323,22 @@ public class BiL2CfgGenerator {
    */
   public static void main( String[] aArgs ) {
     BiL2CfgGenerator generator = new BiL2CfgGenerator();
-    generator.createBiL2Config();
+    generator.createBiL2Config( "biS7" );
   }
 
   /**
    * Create L2 configuration for project BI
+   *
+   * @param aDestFile - полный путь к файлам конфигурации
    */
-  public void createBiL2Config() {
+  public void createBiL2Config( String aDestFile ) {
     TsValobjUtils.registerKeeperIfNone( ECfgUnitType.KEEPER_ID, ECfgUnitType.KEEPER );
     TsValobjUtils.registerKeeperIfNone( GuiS7Device.KEEPER_ID, GuiS7Device.KEEPER );
     TsValobjUtils.registerKeeperIfNone( GuiS7DataBlock.KEEPER_ID, GuiS7DataBlock.KEEPER );
     TsValobjUtils.registerKeeperIfNone( GuiS7TagKeeper.KEEPER_ID, GuiS7TagKeeper.KEEPER );
 
-    generateDevCfgFile();
-    generateDlmCfgFile();
+    generateDevCfgFile( aDestFile + ".devcfg" );
+    generateDlmCfgFile( aDestFile + ".dlmcfg" );
   }
 
   // описание одного данного

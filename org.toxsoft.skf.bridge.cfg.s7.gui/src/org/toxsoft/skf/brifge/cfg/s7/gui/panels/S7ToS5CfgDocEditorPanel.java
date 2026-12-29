@@ -3,11 +3,16 @@ package org.toxsoft.skf.brifge.cfg.s7.gui.panels;
 import static org.toxsoft.core.tsgui.bricks.actions.ITsStdActionDefs.*;
 import static org.toxsoft.core.tslib.av.impl.AvUtils.*;
 import static org.toxsoft.core.tslib.utils.TsLibUtils.*;
-import static org.toxsoft.skf.bridge.cfg.modbus.gui.l10n.ISkBridgeCfgModbusGuiSharedResources.*;
+import static org.toxsoft.skf.brifge.cfg.s7.gui.l10n.ISkBridgeCfgS7GuiSharedResources.*;
+import static org.toxsoft.skf.brifge.cfg.s7.gui.panels.IPackageConstants.*;
+
+import java.io.*;
+import java.nio.file.*;
 
 import org.eclipse.swt.*;
 import org.eclipse.swt.custom.*;
 import org.eclipse.swt.widgets.*;
+import org.jopendocument.dom.spreadsheet.*;
 import org.toxsoft.core.tsgui.bricks.actions.*;
 import org.toxsoft.core.tsgui.bricks.ctx.*;
 import org.toxsoft.core.tsgui.bricks.ctx.impl.*;
@@ -35,6 +40,7 @@ import org.toxsoft.core.tslib.coll.impl.*;
 import org.toxsoft.core.tslib.gw.gwid.*;
 import org.toxsoft.core.tslib.gw.skid.*;
 import org.toxsoft.core.tslib.utils.errors.*;
+import org.toxsoft.core.tslib.utils.logs.impl.*;
 import org.toxsoft.skf.bridge.cfg.modbus.gui.km5.*;
 import org.toxsoft.skf.bridge.cfg.modbus.gui.type.*;
 import org.toxsoft.skf.bridge.cfg.modbus.gui.utils.*;
@@ -125,7 +131,7 @@ public class S7ToS5CfgDocEditorPanel
           protected ITsToolbar doCreateToolbar( ITsGuiContext aContext2, String aName, EIconSize aIconSize,
               IListEdit<ITsActionDef> aActs ) {
             aActs.add( ACDEF_SEPARATOR );
-            // aActs.add( ACDEF_EDIT_UNITS );
+            aActs.add( ACDEF_EDIT_UNITS );
             ITsToolbar toolbar = super.doCreateToolbar( aContext2, aName, aIconSize, aActs );
             return toolbar;
           }
@@ -134,9 +140,9 @@ public class S7ToS5CfgDocEditorPanel
           protected void doProcessAction( String aActionId ) {
             S7ToS5CfgDoc selDoc = selectedItem();
             switch( aActionId ) {
-              // case ACTID_EDIT_UNITS:
-              // editOpcCfgDoc( selDoc );
-              // break;
+              case ACTID_EDIT_UNITS:
+                editS7CfgDoc( selDoc );
+                break;
               default:
                 break;
             }
@@ -155,7 +161,7 @@ public class S7ToS5CfgDocEditorPanel
 
   }
 
-  protected void editOpcCfgDoc( S7ToS5CfgDoc aSelDoc ) {
+  protected void editS7CfgDoc( S7ToS5CfgDoc aSelDoc ) {
     // if configuration is already edited, activate item and return
     CTabItem tabItem = tabItemsMap.findByKey( aSelDoc );
     if( tabItem != null ) {
@@ -180,40 +186,48 @@ public class S7ToS5CfgDocEditorPanel
     CTabFolder tabSubFolder = new CTabFolder( frame, SWT.BORDER );
     tabSubFolder.setLayoutData( BorderLayout.CENTER );
 
-    // Создаём закладку для конфигурации связей opc-sk
+    // Создаём закладку для конфигурации связей S7-sk
     CTabItem tabCfgUnitsItem = new CTabItem( tabSubFolder, SWT.NONE );
     tabCfgUnitsItem.setText( STR_TAB_DATA_BINDINGS );
     tabCfgUnitsItem.setToolTipText( STR_TAB_DATA_BINDINGS_D );
 
-    // Создаём закладку IP адресов
+    // Создаём закладку S7 devices ( по сути IP адресов )
     CTabItem tabIPAddrsItem = new CTabItem( tabSubFolder, SWT.NONE );
-    tabIPAddrsItem.setText( STR_TAB_MODBUS_DEVICES );
-    tabIPAddrsItem.setToolTipText( STR_TAB_MODBUS_DEVICES_D );
+    tabIPAddrsItem.setText( STR_TAB_S7_DEVICES );
+    tabIPAddrsItem.setToolTipText( STR_TAB_S7_DEVICES_D );
 
     ITsGuiContext ctx = new TsGuiContext( tsContext() );
     ctx.params().addAll( tsContext().params() );
 
     TsToolbar toolBar = new TsToolbar( ctx );
     toolBar.setIconSize( EIconSize.IS_24X24 );
-    // toolBar.addActionDef( ACDEF_SAVE_DOC );
+    toolBar.addActionDef( ACDEF_CREATE_FROM_FILE );
 
     Control toolbarCtrl = toolBar.createControl( frame );
     toolbarCtrl.setLayoutData( BorderLayout.NORTH );
 
     IM5Domain m5 = conn.scope().get( IM5Domain.class );
 
-    // toolBar.addListener( aActionId -> {
-    // switch( aActionId ) {
-    // case ACTID_SAVE_DOC: {
-    // ModbusToS5CfgDocService service = ctx.get( ModbusToS5CfgDocService.class );
-    // service.saveCfgDoc( aSelDoc );
-    // break;
-    // }
-    // default:
-    // break;
-    // }
-    //
-    // } );
+    toolBar.addListener( aActionId -> {
+      switch( aActionId ) {
+        case ACTID_CREATE_FROM_FILE: {
+          // запрашиваем файл у пользователя и создаем из него конфигурацию
+          FileDialog dlg = new FileDialog( getShell() );
+          // dlg.setFileName( fldObjects.getText() );
+          dlg.setFilterExtensions( new String[] { "*.ods", "*.*" } ); //$NON-NLS-1$ //$NON-NLS-2$
+          String srcFilePath = dlg.open();
+          if( srcFilePath != null ) {
+            generateL2Cfg( aSelDoc, srcFilePath );
+          }
+
+          // ModbusToS5CfgDocService service = ctx.get( ModbusToS5CfgDocService.class );
+          // service.saveCfgDoc( aSelDoc );
+          break;
+        }
+        default:
+          break;
+      }
+    } );
 
     // ISkConnectionSupplier connSup = ctx.get( ISkConnectionSupplier.class );
     // установить по умолчанию s5 соединение рабочего пространства
@@ -474,6 +488,36 @@ public class S7ToS5CfgDocEditorPanel
     aTreeViewer.filterManager().setFilter( ITsFilter.ALL );
     filterAddressLabel.label().setText( EMPTY_STRING );
     filterAddressLabel.label().setToolTipText( EMPTY_STRING );
+  }
+
+  private void generateL2Cfg( S7ToS5CfgDoc aSelDoc, String aSrcFilePath ) {
+    File f = new File( aSrcFilePath );
+    try {
+      SpreadSheet sheet = SpreadSheet.createFromFile( f );
+
+      int sheetCount = sheet.getSheetCount();
+
+      BiL2CfgGenerator generator = new BiL2CfgGenerator();
+      // BI L2 configuration
+      // create S7 device
+      String serverId = generator.createS7Device( aSelDoc.getIP_address(), aSelDoc.getRack(), aSelDoc.getSlot(),
+          aSelDoc.description() );
+
+      for( int i = 0; i < sheetCount; i++ ) {
+        Sheet page = sheet.getSheet( i );
+        LoggerUtils.debug( "Чтение страницы \"" + page.getName() + "\" таблицы объектов..." );
+        S7Utils.parseL2Cfg( generator, page, serverId );
+      }
+      Path dir = Paths.get( aSelDoc.getL2Path().getCanonicalPath() );
+      Path file = Paths.get( aSelDoc.getCfgFilesPrefix() );
+
+      Path cfgFileFullPath = dir.resolve( file );
+      generator.createBiL2Config( cfgFileFullPath.toString() );
+      LoggerUtils.debug( "Конфигурационные файлы созданы, см. папку %s", cfgFileFullPath );
+    }
+    catch( Throwable ex ) {
+      LoggerUtils.error( ex );
+    }
   }
 
 }

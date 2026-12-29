@@ -12,10 +12,8 @@ import org.toxsoft.core.tslib.coll.impl.*;
 import org.toxsoft.core.tslib.coll.primtypes.*;
 import org.toxsoft.core.tslib.coll.primtypes.impl.*;
 import org.toxsoft.core.tslib.utils.errors.*;
-import org.toxsoft.skf.bridge.cfg.modbus.gui.type.*;
 import org.toxsoft.skf.bridge.cfg.opcua.gui.km5.*;
 import org.toxsoft.skf.bridge.cfg.opcua.gui.types.*;
-import org.toxsoft.skf.bridge.cfg.opcua.gui.utils.*;
 import org.toxsoft.skf.brifge.cfg.s7.gui.type.*;
 import org.toxsoft.skf.brifge.cfg.s7.gui.utils.*;
 
@@ -59,6 +57,15 @@ public class S7ToS5CfgDoc
           aSw.writeEol();
           aSw.writeQuotedString( aEntity.getCfgFilesPrefix() );
           aSw.writeSeparatorChar();
+          aSw.writeEol();
+          aSw.writeQuotedString( aEntity.getIP_address() );
+          aSw.writeSeparatorChar();
+          aSw.writeEol();
+          aSw.writeInt( aEntity.getRack() );
+          aSw.writeSeparatorChar();
+          aSw.writeEol();
+          aSw.writeInt( aEntity.getSlot() );
+          aSw.writeSeparatorChar();
 
           aSw.writeEol();
 
@@ -92,6 +99,12 @@ public class S7ToS5CfgDoc
           aSr.ensureSeparatorChar();
           String cfgFileName = aSr.readQuotedString();
           aSr.ensureSeparatorChar();
+          String ipAddressStr = aSr.readQuotedString();
+          aSr.ensureSeparatorChar();
+          int rack = aSr.readInt();
+          aSr.ensureSeparatorChar();
+          int slot = aSr.readInt();
+          aSr.ensureSeparatorChar();
 
           // Units
           // units count
@@ -104,12 +117,17 @@ public class S7ToS5CfgDoc
             OpcToS5DataCfgUnit unit = OpcToS5DataCfgUnit.KEEPER.read( aSr );
             aSr.ensureSeparatorChar();
             units.add( unit );
+
           }
+          aSr.ensureString( "\"" + CHECK_DOC + "\"" );
 
           S7ToS5CfgDoc result = new S7ToS5CfgDoc( id, name, descr );
           result.dataCfgUnits = units;
           result.setL2Path( l2Path );
           result.setCfgFilesPrefix( cfgFileName );
+          result.setIP_address( ipAddressStr );
+          result.setRack( rack );
+          result.setSlot( slot );
           return result;
         }
       };
@@ -125,11 +143,6 @@ public class S7ToS5CfgDoc
   private IStringMapEdit<GuiS7Tag> nodesCfgs = new StringMap<>();
 
   /**
-   * Доп свойства
-   */
-  private IListEdit<IStringList> properties = new ElemArrayList<>();
-
-  /**
    * Path to l2 bridge
    */
   private File l2Path;
@@ -138,6 +151,21 @@ public class S7ToS5CfgDoc
    * Prefix of cfg files ("prefix".dlmcfg, "prefix".devcfg)
    */
   private String cfgFilesPrefix;
+
+  /**
+   * IP address
+   */
+  private String ipAddressStr = "192.168.12.39"; //$NON-NLS-1$
+
+  /**
+   * device rack
+   */
+  private int rack = 0;
+
+  /**
+   * device slot
+   */
+  private int slot = 1;
 
   /**
    * Constructor by id, name and description/
@@ -272,6 +300,48 @@ public class S7ToS5CfgDoc
    */
   public void setCfgFilesPrefix( String aCfgFilesPrefix ) {
     cfgFilesPrefix = aCfgFilesPrefix;
+  }
+
+  /**
+   * @return string of IP address
+   */
+  public String getIP_address() {
+    return ipAddressStr;
+  }
+
+  /**
+   * @param aIP_AddressStr string of IP address
+   */
+  public void setIP_address( String aIP_AddressStr ) {
+    ipAddressStr = aIP_AddressStr;
+  }
+
+  /**
+   * @return device rack
+   */
+  public int getRack() {
+    return rack;
+  }
+
+  /**
+   * @param aRack - device rack
+   */
+  public void setRack( int aRack ) {
+    rack = aRack;
+  }
+
+  /**
+   * @return device slot
+   */
+  public int getSlot() {
+    return slot;
+  }
+
+  /**
+   * @param aSlot - device slot
+   */
+  public void setSlot( int aSlot ) {
+    slot = aSlot;
   }
 
 }
