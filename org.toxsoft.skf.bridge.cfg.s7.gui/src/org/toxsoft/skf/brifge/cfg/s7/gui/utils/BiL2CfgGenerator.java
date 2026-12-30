@@ -294,9 +294,9 @@ public class BiL2CfgGenerator {
    * По ранее введенным метаданным создает конфигурационный файл "biS7.devcfg
    *
    * @param aDestFile - полный путь к файлу *.devcfg
+   * @return errCode, if Ok = 0, else < 0;
    */
-  public static void generateDevCfgFile( String aDestFile ) {
-
+  public static int generateDevCfgFile( String aDestFile ) {
     String TMP_DEST_FILE = "destDevFile.tmp"; //$NON-NLS-1$
     File tmpFile = new File( TMP_DEST_FILE );
     AvTreeKeeper.KEEPER.write( tmpFile, devcfgTree() );
@@ -305,15 +305,18 @@ public class BiL2CfgGenerator {
     }
     catch( IOException ex ) {
       LoggerUtils.error( ex );
+      return -1;
     }
+    return 0;
   }
 
   /**
    * По ранее введенным метаданным создает конфигурационный файл "biS7.devcfg
    *
    * @param aDestFile - полный путь к файлу конфигурации DLM
+   * @return errCode, if Ok = 0, else < 0;
    */
-  public static void generateDlmCfgFile( String aDestFile ) {
+  public static int generateDlmCfgFile( String aDestFile ) {
     IAvTree dlmconfigTree = OpcToS5DataCfgConverter.convertToDlmCfgTree( units, null, aNodeEntity -> {
       GuiS7Tag nodeid = aNodeEntity.asValobj();
       return new Pair<>( nodeid.getDataBlock().getS7Device().id(), nodeid.getId() );
@@ -327,7 +330,9 @@ public class BiL2CfgGenerator {
     }
     catch( IOException ex ) {
       LoggerUtils.error( ex );
+      return -1;
     }
+    return 0;
   }
 
   /**

@@ -15,8 +15,11 @@ public interface IBridgeCfgS7GuiConstants {
   // ------------------------------------------------------------------------------------
   // Icons
 
-  String PREFIX_OF_ICON_FIELD_NAME = "ICONID_"; //$NON-NLS-1$
-  String ICONID_S7_LOGO            = "app-S7";  //$NON-NLS-1$
+  String PREFIX_OF_ICON_FIELD_NAME   = "ICONID_";              //$NON-NLS-1$
+  String ICONID_S7_LOGO              = "app-S7";               //$NON-NLS-1$
+  String ICONID_SHOW_GENERATE_DLMCFG = "generate_file";        //$NON-NLS-1$
+  String ICONID_SHOW_GENERATE_DEVCFG = "generate_devcfg_file"; //$NON-NLS-1$
+
   // TODO
   String ICONID_S7_EDIT = "app-S7"; //$NON-NLS-1$
 

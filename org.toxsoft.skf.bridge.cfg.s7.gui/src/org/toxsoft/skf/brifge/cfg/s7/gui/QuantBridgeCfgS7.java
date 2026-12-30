@@ -38,6 +38,8 @@ public class QuantBridgeCfgS7
 
   @Override
   protected void doInitWin( IEclipseContext aWinContext ) {
+    // init icons
+    IBridgeCfgS7GuiConstants.init( aWinContext );
 
     // leave as sample of code
     // ISkConnectionSupplier connSup = aWinContext.get( ISkConnectionSupplier.class );

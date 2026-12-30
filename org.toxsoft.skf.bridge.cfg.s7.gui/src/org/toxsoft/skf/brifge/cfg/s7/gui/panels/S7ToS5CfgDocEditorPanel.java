@@ -16,6 +16,7 @@ import org.jopendocument.dom.spreadsheet.*;
 import org.toxsoft.core.tsgui.bricks.actions.*;
 import org.toxsoft.core.tsgui.bricks.ctx.*;
 import org.toxsoft.core.tsgui.bricks.ctx.impl.*;
+import org.toxsoft.core.tsgui.dialogs.*;
 import org.toxsoft.core.tsgui.dialogs.datarec.*;
 import org.toxsoft.core.tsgui.graphics.icons.*;
 import org.toxsoft.core.tsgui.m5.*;
@@ -84,10 +85,6 @@ public class S7ToS5CfgDocEditorPanel
 
   private IMapEdit<S7ToS5CfgDoc, CTabItem> tabItemsMap = new ElemMap<>();
 
-  /**
-   * Current selected IP address
-   */
-  private GuiS7Device       selAddress = GuiS7Device.DEFAULT_DEVICE;
   private LabelContribution filterAddressLabel;
 
   /**
@@ -115,14 +112,9 @@ public class S7ToS5CfgDocEditorPanel
     ITsGuiContext ctx = new TsGuiContext( aContext );
     ctx.params().addAll( aContext.params() );
 
-    // IMultiPaneComponentConstants.OPDEF_IS_DETAILS_PANE.setValue( ctx.params(), AV_TRUE );
-    // IMultiPaneComponentConstants.OPDEF_DETAILS_PANE_PLACE.setValue( ctx.params(),
-    // avValobj( EBorderLayoutPlacement.SOUTH ) );
-    // IMultiPaneComponentConstants.OPDEF_IS_SUPPORTS_TREE.setValue( ctx.params(), AV_TRUE );
     IMultiPaneComponentConstants.OPDEF_IS_ACTIONS_CRUD.setValue( ctx.params(), AV_TRUE );
     // добавляем в панель фильтр
     IMultiPaneComponentConstants.OPDEF_IS_FILTER_PANE.setValue( ctx.params(), AV_TRUE );
-    // IMultiPaneComponentConstants.OPDEF_DBLCLICK_ACTION_ID.setValue( ctx.params(), avStr( ACTID_EDIT_UNITS ) );
 
     MultiPaneComponentModown<S7ToS5CfgDoc> componentModown =
         new MultiPaneComponentModown<>( ctx, model, lm.itemsProvider(), lm ) {
@@ -153,6 +145,13 @@ public class S7ToS5CfgDocEditorPanel
 
     SashForm sf = new SashForm( this, SWT.HORIZONTAL );
     s7ToS5DataCfgDocPanel.createControl( sf );
+    // настраиваем активность кнопок
+    componentModown.toolbar().getAction( ACDEF_EDIT_UNITS.id() ).setEnabled( false );
+    componentModown.addTsSelectionListener( ( aSource, aSelectedItem ) -> {
+      // просто активируем кнопку редактирования
+      boolean enableRunBttn = (aSelectedItem != null);
+      componentModown.toolbar().getAction( ACDEF_EDIT_UNITS.id() ).setEnabled( enableRunBttn );
+    } );
 
     tabFolder = new CTabFolder( sf, SWT.BORDER );
     tabFolder.setLayout( new BorderLayout() );
@@ -258,8 +257,8 @@ public class S7ToS5CfgDocEditorPanel
             int index = 1 + aActs.indexOf( ACDEF_ADD );
             aActs.insert( index, ACDEF_ADD_COPY );
             aActs.add( ACDEF_SEPARATOR );
-            aActs.add( OpcToS5DataCfgDocEditorPanel.ACDEF_GENERATE_FILE );
-            aActs.add( ACDEF_SEPARATOR );
+            aActs.add( ACDEF_GENERATE_DEVCFG_FILE );
+            aActs.add( ACDEF_GENERATE_DLMCFG_FILE );
             ITsToolbar toolbar = super.doCreateToolbar( aContext, aName, aIconSize, aActs );
 
             toolbar.addListener( aActionId -> {
@@ -274,74 +273,31 @@ public class S7ToS5CfgDocEditorPanel
           protected void doProcessAction( String aActionId ) {
 
             switch( aActionId ) {
-              case OpcToS5DataCfgDocEditorPanel.ACTID_GENERATE_FILE:
-                // FIXME
-                // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDlmFileFromCurrState( ctx ); // NB!
-                // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDevFileFromCurrState( ctx );
+              case ACTID_GENERATE_DEVCFG_FILE:
+                BiL2CfgGenerator.setUnits( aSelDoc.dataUnits() );
+                Path cfgFileFullPath = getPath4CfgFiles( aSelDoc );
+                String fullPathName = cfgFileFullPath.toString() + ".devcfg";
+                int errCode = BiL2CfgGenerator.generateDevCfgFile( fullPathName );
+                if( errCode == 0 ) {
+                  TsDialogUtils.info( getShell(), FMT_STR_FILE_GENERATION_SUCCESS, fullPathName );
+                }
+                else {
+                  TsDialogUtils.error( getShell(), FMT_STR_FILE_GENERATION_FAIL, fullPathName );
+                }
                 break;
-              // case ACTID_FILTER_BY_ADDRESS:
-              // boolean checked = toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).isChecked();
-              // if( checked ) {
-              // // select IP
-              // ModbusDevice address = PanelModbusDeviceSelector.selectModbusDevice( tsContext(), selAddress );
-              // if( address == null ) {
-              // toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).setChecked( false );
-              // }
-              // else {
-              // setNewIPAddress( tree(), address );
-              // }
-              // }
-              // else {
-              // clearFilter( tree() );
-              // }
-              // break;
-              // case ACTID_COPY_ALL: {
-              // // получим отфильтрованные элементы
-              // IList<OpcToS5DataCfgUnit> list2Copy = tree().filterManager().items();
-              // IListEdit<OpcToS5DataCfgUnit> newItems = new ElemArrayList<>();
-              // if( list2Copy.size() == 0 ) {
-              // break;
-              // }
-              // // popup dialogs to select new IP
-              // ModbusDevice newAddress = PanelModbusDeviceSelector.selectModbusDevice( ctx, selAddress );
-              // if( newAddress == null ) {
-              // break;
-              // }
-              // Skid newSkid = selectSkid( list2Copy.first().getDataGwids().first().skid(), ctx );
-              // if( newSkid == null ) {
-              // break;
-              // }
-              // for( OpcToS5DataCfgUnit sel : list2Copy ) {
-              // IM5BunchEdit<OpcToS5DataCfgUnit> initVals = new M5BunchEdit<>( model() );
-              // initVals.fillFrom( sel, false );
-              // // новый strid
-              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_STRID,
-              // avStr( ModbusToS5CfgUnitM5LifecycleManager.generateStrid() ) );
-              // IList<Gwid> gwids = initVals.get( OpcToS5DataCfgUnitM5Model.FID_GWIDS );
-              // IListEdit<Gwid> newGwids = new ElemArrayList<>();
-              // for( Gwid gwid4Copy : gwids ) {
-              // Gwid newGwid = Gwid.createRtdata( newSkid.classId(), newSkid.strid(), gwid4Copy.propId() );
-              // newGwids.add( newGwid );
-              // }
-              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_GWIDS, newGwids );
-              // // обновляем IP
-              // IList<ModbusNode> nodes = OpcUaUtils.convertToNodesList( sel.getDataNodes2() );
-              // IListEdit<ModbusNode> newNodes = new ElemArrayList<>();
-              // for( ModbusNode node : nodes ) {
-              // ModbusNode newNode = new ModbusNode( newAddress, node.getRegister(), node.getWordsCount(),
-              // node.getValueType(), node.getRequestType() );
-              // newNodes.add( newNode );
-              // }
-              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_NODES, convertToAtomicList( newNodes ) ); // NB!
-              // // create new item
-              // OpcToS5DataCfgUnit item = lifecycleManager().create( initVals );
-              // newItems.add( item );
-              // }
-              // // добавляем в список и переключаем в новый фильтр
-              // fillViewer( newItems.first() );
-              // setNewIPAddress( tree(), newAddress );
-              // break;
-              // }
+              case ACTID_GENERATE_DLMCFG_FILE:
+                BiL2CfgGenerator.setUnits( aSelDoc.dataUnits() );
+                cfgFileFullPath = getPath4CfgFiles( aSelDoc );
+                fullPathName = cfgFileFullPath.toString() + ".dlmcfg";
+                errCode = BiL2CfgGenerator.generateDlmCfgFile( fullPathName );
+                if( errCode == 0 ) {
+                  TsDialogUtils.info( getShell(), FMT_STR_FILE_GENERATION_SUCCESS, fullPathName );
+                }
+                else {
+                  TsDialogUtils.error( getShell(), FMT_STR_FILE_GENERATION_FAIL, fullPathName );
+                }
+
+                break;
               case ACTID_ADD_COPY: {
                 OpcToS5DataCfgUnit selected = tree().selectedItem();
                 ITsDialogInfo cdi = doCreateDialogInfoToAddItem();
@@ -387,42 +343,6 @@ public class S7ToS5CfgDocEditorPanel
     return result;
   }
 
-  /**
-   * FIXME copy paste из класса Выводит диалог выбора Skid.
-   * <p>
-   *
-   * @param aInitSkid {@link Skid} для инициализации
-   * @param aContext {@link ITsGuiContext} - контекст
-   * @return Skid - выбранный объект или <b>null</b> в случает отказа от выбора
-   */
-  Skid selectSkid( Skid aInitSkid, ITsGuiContext aContext ) {
-    TsNullArgumentRtException.checkNull( aContext );
-    IM5Domain m5 = conn.scope().get( IM5Domain.class );
-
-    IM5Model<ISkObject> modelSk = m5.getModel( IKM5SdedConstants.MID_SDED_SK_OBJECT, ISkObject.class );
-    IM5LifecycleManager<ISkObject> lmSk = modelSk.getLifecycleManager( conn );
-    ITsGuiContext ctx = new TsGuiContext( aContext );
-    TsDialogInfo di = new TsDialogInfo( ctx, STR_SELECT_MULTI_COPY_DEST_SKID, STR_SELECT_MULTI_COPY_DEST_SKID_D );
-    ISkObject initObj = aInitSkid == null ? null : conn.coreApi().objService().get( aInitSkid );
-    ISkObject selObj = M5GuiUtils.askSelectItem( di, modelSk, initObj, lmSk.itemsProvider(), lmSk );
-    if( selObj != null ) {
-      return selObj.skid();
-    }
-    return Skid.NONE;
-  }
-
-  void setNewIPAddress( IM5TreeViewer<OpcToS5DataCfgUnit> aIm5TreeViewer, GuiS7Device address ) {
-    if( address != null ) {
-      // create new filter
-      ITsFilter<OpcToS5DataCfgUnit> filter = new FilterByS7Device( address );
-      aIm5TreeViewer.filterManager().setFilter( filter );
-      selAddress = address;
-      filterAddressLabel.label().setText( String.format( FMT_FILTERED_DEVICE_ADDRESS, address.nmName() ) );
-      filterAddressLabel.label().setToolTipText( String.format( FMT_FILTERED_DEVICE_ADDRESS_D, address.nmName() ) );
-    }
-
-  }
-
   void clearFilter( IM5TreeViewer<OpcToS5DataCfgUnit> aTreeViewer ) {
     aTreeViewer.filterManager().setFilter( ITsFilter.ALL );
     filterAddressLabel.label().setText( EMPTY_STRING );
@@ -447,10 +367,7 @@ public class S7ToS5CfgDocEditorPanel
         LoggerUtils.debug( "Чтение страницы \"" + page.getName() + "\" таблицы объектов..." );
         S7Utils.parseL2Cfg( generator, page, serverId );
       }
-      Path dir = Paths.get( aSelDoc.getL2Path().getCanonicalPath() );
-      Path file = Paths.get( aSelDoc.getCfgFilesPrefix() );
-
-      Path cfgFileFullPath = dir.resolve( file );
+      Path cfgFileFullPath = getPath4CfgFiles( aSelDoc );
       generator.createBiL2Config( cfgFileFullPath.toString() );
       aSelDoc.addDataUnits( generator.getUnits() );
       LoggerUtils.debug( "Конфигурационные файлы созданы, см. папку %s", cfgFileFullPath );
@@ -462,6 +379,21 @@ public class S7ToS5CfgDocEditorPanel
     catch( Throwable ex ) {
       LoggerUtils.error( ex );
     }
+  }
+
+  private static Path getPath4CfgFiles( S7ToS5CfgDoc aSelDoc ) {
+    Path dir;
+    try {
+      dir = Paths.get( aSelDoc.getL2Path().getCanonicalPath() );
+      Path file = Paths.get( aSelDoc.getCfgFilesPrefix() );
+      Path cfgFileFullPath = dir.resolve( file );
+      return cfgFileFullPath;
+
+    }
+    catch( IOException ex ) {
+      LoggerUtils.error( ex );
+    }
+    return null;
   }
 
 }

@@ -1,5 +1,7 @@
 package org.toxsoft.skf.brifge.cfg.s7.gui.l10n;
 
+import org.toxsoft.skf.bridge.cfg.opcua.gui.panels.*;
+
 /**
  * Localizable resources.
  *
@@ -47,6 +49,10 @@ public interface ISkBridgeCfgS7GuiSharedResources {
   String STR_CREATE_FROM_FILE_D      = "Create configuration from *.ods file";
   String STR_ACT_FILTER_BY_ADDRESS   = "filter by IP";
   String STR_ACT_FILTER_BY_ADDRESS_D = "Filter list of items bi IP address";
+  String STR_N_GENERATE_DLMCFG       = "generate *.dLmcfg";
+  String STR_D_GENERATE_DLMCFG       = "Generate *.dlmcfg file configuration";
+  String STR_N_GENERATE_DEVCFG       = "generate *.dEvcfg";
+  String STR_D_GENERATE_DEVCFG       = "Generate *.devcfg file configuration";
 
   String STR_TAB_DATA_BINDINGS   = "S7 tag <-> Gwid";
   String STR_TAB_DATA_BINDINGS_D = "logical link S7 tag to USkat Gwid";
@@ -61,5 +67,7 @@ public interface ISkBridgeCfgS7GuiSharedResources {
   String FMT_FILTERED_DEVICE_ADDRESS       = "By IP address: %s";
   String FMT_FILTERED_DEVICE_ADDRESS_D     =
       "The list displays data bindings that are supplied from the address '%s' only";
+  String FMT_STR_FILE_GENERATION_SUCCESS   = "File generation success.\n Path to file: %s";
+  String FMT_STR_FILE_GENERATION_FAIL      = "File generation success.\n Path to file: %s";
 
 }

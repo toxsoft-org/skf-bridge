@@ -1,44 +1,38 @@
 package org.toxsoft.skf.brifge.cfg.s7.gui;
 
-import org.eclipse.ui.plugin.AbstractUIPlugin;
-import org.osgi.framework.BundleContext;
+import org.toxsoft.core.tsgui.mws.bases.*;
 
 /**
- * The activator class controls the plug-in life cycle
+ * The plugin activator.
+ *
+ * @author dima
  */
-public class Activator extends AbstractUIPlugin {
+public class Activator
+    extends MwsActivator {
 
-	// The plug-in ID
-	public static final String PLUGIN_ID = "org.toxsoft.skf.brifge.cfg.s7.gui"; //$NON-NLS-1$
+  /**
+   * The plugin ID (for Java static imports).
+   */
+  public static final String PLUGIN_ID = "org.toxsoft.skf.bridge.cfg.s7.gui"; //$NON-NLS-1$
 
-	// The shared instance
-	private static Activator plugin;
-	
-	/**
-	 * The constructor
-	 */
-	public Activator() {
-	}
+  private static Activator instance = null;
 
-	@Override
-	public void start(BundleContext context) throws Exception {
-		super.start(context);
-		plugin = this;
-	}
+  /**
+   * Constructor.
+   */
+  public Activator() {
+    super( PLUGIN_ID );
+    checkInstance( instance );
+    instance = this;
+  }
 
-	@Override
-	public void stop(BundleContext context) throws Exception {
-		plugin = null;
-		super.stop(context);
-	}
-
-	/**
-	 * Returns the shared instance
-	 *
-	 * @return the shared instance
-	 */
-	public static Activator getDefault() {
-		return plugin;
-	}
+  /**
+   * Returns the reference to the activator singleton.
+   *
+   * @return {@link Activator} - the activator singleton
+   */
+  public static Activator getInstance() {
+    return instance;
+  }
 
 }
