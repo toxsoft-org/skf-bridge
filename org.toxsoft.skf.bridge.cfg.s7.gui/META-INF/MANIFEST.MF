@@ -3,7 +3,7 @@ Bundle-ManifestVersion: 2
 Bundle-Name: S7 bridge configurator GUI
 Bundle-SymbolicName: org.toxsoft.skf.bridge.cfg.s7.gui
 Bundle-Version: 1.0.0.qualifier
-Bundle-Activator: org.toxsoft.skf.brifge.cfg.s7.gui.Activator
+Bundle-Activator: org.toxsoft.skf.bridge.cfg.s7.gui.Activator
 Bundle-Vendor: ToxSoft Ltd.
 Require-Bundle: org.eclipse.ui,
  org.eclipse.e4.ui.model.workbench;bundle-version="2.4.300",
@@ -24,6 +24,6 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.toxsoft.skf.brifge.cfg.s7.gui
 Bundle-ActivationPolicy: lazy
 Import-Package: ru.toxsoft.l2.thd.opc
-Export-Package: org.toxsoft.skf.brifge.cfg.s7.gui,
- org.toxsoft.skf.brifge.cfg.s7.gui.panels,
- org.toxsoft.skf.brifge.cfg.s7.gui.utils
+Export-Package: org.toxsoft.skf.bridge.cfg.s7.gui,
+ org.toxsoft.skf.bridge.cfg.s7.gui.panels,
+ org.toxsoft.skf.bridge.cfg.s7.gui.utils

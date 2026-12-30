@@ -5,7 +5,7 @@ import org.toxsoft.core.tsgui.bricks.ctx.*;
 import org.toxsoft.core.tsgui.bricks.ctx.impl.*;
 import org.toxsoft.core.tsgui.m5.*;
 import org.toxsoft.core.tsgui.utils.layout.*;
-import org.toxsoft.skf.brifge.cfg.s7.gui.panels.S7ToS5CfgDocEditorPanel;
+import org.toxsoft.skf.bridge.cfg.s7.gui.panels.S7ToS5CfgDocEditorPanel;
 import org.toxsoft.skide.core.api.*;
 import org.toxsoft.skide.core.api.impl.*;
 import org.toxsoft.uskat.core.gui.conn.*;
