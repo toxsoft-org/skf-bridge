@@ -62,6 +62,20 @@ public class BiL2CfgGenerator {
   private static IListEdit<OpcToS5DataCfgUnit> units = new ElemArrayList<>();
 
   /**
+   * @return {@link IList} list of units
+   */
+  public static IList<OpcToS5DataCfgUnit> getUnits() {
+    return units;
+  }
+
+  /**
+   * @param aUnits {@link IList} set list of units
+   */
+  public static void setUnits( IListEdit<OpcToS5DataCfgUnit> aUnits ) {
+    units = aUnits;
+  }
+
+  /**
    * Создает один S7 server, возвращает его ID
    *
    * @param aIP - IP адрес

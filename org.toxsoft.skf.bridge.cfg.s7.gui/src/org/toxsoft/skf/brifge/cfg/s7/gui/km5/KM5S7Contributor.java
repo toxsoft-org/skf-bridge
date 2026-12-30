@@ -47,7 +47,7 @@ public class KM5S7Contributor
     addIfNotAlreadyAdded( new OpcToS5DataCfgUnitM5Model( OpcToS5DataCfgUnitM5Model.MODEL_ID_TEMPLATE + ".s7",
         // $NON-NLS-1$
         S7NodesForCfgM5Model.MODEL_ID ) );
-    // addIfNotAlreadyAdded( new ModbusNodesForCfgM5Model( m5().tsContext() ) );
+    addIfNotAlreadyAdded( new S7NodesForCfgM5Model( m5().tsContext() ) );
     addIfNotAlreadyAdded( new CfgUnitRealizationTypeM5Model() );
     addIfNotAlreadyAdded( new S7DeviceM5Model() );
 

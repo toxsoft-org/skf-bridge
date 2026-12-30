@@ -229,15 +229,13 @@ public class S7ToS5CfgDocEditorPanel
       }
     } );
 
-    // ISkConnectionSupplier connSup = ctx.get( ISkConnectionSupplier.class );
-    // установить по умолчанию s5 соединение рабочего пространства
     // IdChain defaultConnIdChain = connSup.getDefaultConnectionKey();
     IdChain defaultConnIdChain = ISkConnectionSupplier.DEF_CONN_ID;
     ctx.put( OpcToS5DataCfgUnitM5Model.OPCUA_BRIDGE_CFG_S5_CONNECTION, defaultConnIdChain );
 
-    // Модель cвязи Gwid -> Modbus register
+    // Модель cвязи Gwid -> Simatic S7 tag
     IM5Model<OpcToS5DataCfgUnit> linksModel =
-        m5.getModel( OpcToS5DataCfgUnitM5Model.MODEL_ID_TEMPLATE + ".modbus", OpcToS5DataCfgUnit.class ); //$NON-NLS-1$
+        m5.getModel( OpcToS5DataCfgUnitM5Model.MODEL_ID_TEMPLATE + ".s7", OpcToS5DataCfgUnit.class ); //$NON-NLS-1$
 
     // IMultiPaneComponentConstants.OPDEF_IS_DETAILS_PANE.setValue( ctx.params(), AV_TRUE );
     // IMultiPaneComponentConstants.OPDEF_DETAILS_PANE_PLACE.setValue( ctx.params(),
@@ -247,197 +245,138 @@ public class S7ToS5CfgDocEditorPanel
     // добавляем в панель фильтр
     IMultiPaneComponentConstants.OPDEF_IS_FILTER_PANE.setValue( ctx.params(), AV_TRUE );
     IMultiPaneComponentConstants.OPDEF_IS_ACTIONS_REORDER.setValue( ctx.params(), AV_TRUE );
-    // FIXME
-    // IM5LifecycleManager<OpcToS5DataCfgUnit> linksLm = new ModbusToS5CfgUnitM5LifecycleManager( linksModel, aSelDoc );
-    //
-    // MultiPaneComponentModown<OpcToS5DataCfgUnit> linksMpc =
-    // new MultiPaneComponentModown<>( ctx, linksModel, linksLm.itemsProvider(), linksLm ) {
-    //
-    // @Override
-    // protected ITsToolbar doCreateToolbar( ITsGuiContext aContext, String aName, EIconSize aIconSize,
-    // IListEdit<ITsActionDef> aActs ) {
-    // // add func create copy
-    // int index = 1 + aActs.indexOf( ACDEF_ADD );
-    // aActs.insert( index, ACDEF_ADD_COPY );
-    // aActs.add( ACDEF_SEPARATOR );
-    // aActs.add( OpcToS5DataCfgDocEditorPanel.ACDEF_GENERATE_FILE );
-    // aActs.add( ACDEF_SEPARATOR );
-    // // aActs.add( ACDEF_COPY_ALL );
-    // // aActs.add( ACDEF_FILTER_BY_ADDRESS );
-    // aActs.add( ACDEF_SEPARATOR );
-    // // aActs.add( ACDEF_LIST_ELEM_MOVE_UP );
-    // // aActs.add( ACDEF_LIST_ELEM_MOVE_DOWN );
-    //
-    // ITsToolbar toolbar = super.doCreateToolbar( aContext, aName, aIconSize, aActs );
-    //
-    // toolbar.addListener( aActionId -> {
-    // // nop
-    // } );
-    //
-    // toolbar.setIconSize( EIconSize.IS_24X24 );
-    // return toolbar;
-    // }
-    //
-    // @Override
-    // protected void doProcessAction( String aActionId ) {
-    //
-    // switch( aActionId ) {
-    // case OpcToS5DataCfgDocEditorPanel.ACTID_GENERATE_FILE:
-    // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDlmFileFromCurrState( ctx ); // NB!
-    // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDevFileFromCurrState( ctx );
-    // break;
-    // // case ACTID_FILTER_BY_ADDRESS:
-    // // boolean checked = toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).isChecked();
-    // // if( checked ) {
-    // // // select IP
-    // // ModbusDevice address = PanelModbusDeviceSelector.selectModbusDevice( tsContext(), selAddress );
-    // // if( address == null ) {
-    // // toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).setChecked( false );
-    // // }
-    // // else {
-    // // setNewIPAddress( tree(), address );
-    // // }
-    // // }
-    // // else {
-    // // clearFilter( tree() );
-    // // }
-    // // break;
-    // // case ACTID_COPY_ALL: {
-    // // // получим отфильтрованные элементы
-    // // IList<OpcToS5DataCfgUnit> list2Copy = tree().filterManager().items();
-    // // IListEdit<OpcToS5DataCfgUnit> newItems = new ElemArrayList<>();
-    // // if( list2Copy.size() == 0 ) {
-    // // break;
-    // // }
-    // // // popup dialogs to select new IP
-    // // ModbusDevice newAddress = PanelModbusDeviceSelector.selectModbusDevice( ctx, selAddress );
-    // // if( newAddress == null ) {
-    // // break;
-    // // }
-    // // Skid newSkid = selectSkid( list2Copy.first().getDataGwids().first().skid(), ctx );
-    // // if( newSkid == null ) {
-    // // break;
-    // // }
-    // // for( OpcToS5DataCfgUnit sel : list2Copy ) {
-    // // IM5BunchEdit<OpcToS5DataCfgUnit> initVals = new M5BunchEdit<>( model() );
-    // // initVals.fillFrom( sel, false );
-    // // // новый strid
-    // // initVals.set( OpcToS5DataCfgUnitM5Model.FID_STRID,
-    // // avStr( ModbusToS5CfgUnitM5LifecycleManager.generateStrid() ) );
-    // // IList<Gwid> gwids = initVals.get( OpcToS5DataCfgUnitM5Model.FID_GWIDS );
-    // // IListEdit<Gwid> newGwids = new ElemArrayList<>();
-    // // for( Gwid gwid4Copy : gwids ) {
-    // // Gwid newGwid = Gwid.createRtdata( newSkid.classId(), newSkid.strid(), gwid4Copy.propId() );
-    // // newGwids.add( newGwid );
-    // // }
-    // // initVals.set( OpcToS5DataCfgUnitM5Model.FID_GWIDS, newGwids );
-    // // // обновляем IP
-    // // IList<ModbusNode> nodes = OpcUaUtils.convertToNodesList( sel.getDataNodes2() );
-    // // IListEdit<ModbusNode> newNodes = new ElemArrayList<>();
-    // // for( ModbusNode node : nodes ) {
-    // // ModbusNode newNode = new ModbusNode( newAddress, node.getRegister(), node.getWordsCount(),
-    // // node.getValueType(), node.getRequestType() );
-    // // newNodes.add( newNode );
-    // // }
-    // // initVals.set( OpcToS5DataCfgUnitM5Model.FID_NODES, convertToAtomicList( newNodes ) ); // NB!
-    // // // create new item
-    // // OpcToS5DataCfgUnit item = lifecycleManager().create( initVals );
-    // // newItems.add( item );
-    // // }
-    // // // добавляем в список и переключаем в новый фильтр
-    // // fillViewer( newItems.first() );
-    // // setNewIPAddress( tree(), newAddress );
-    // // break;
-    // // }
-    // case ACTID_ADD_COPY: {
-    // OpcToS5DataCfgUnit selected = tree().selectedItem();
-    // ITsDialogInfo cdi = doCreateDialogInfoToAddItem();
-    // IM5BunchEdit<OpcToS5DataCfgUnit> initVals = new M5BunchEdit<>( model() );
-    // initVals.fillFrom( selected, false );
-    // // новый strid
-    // initVals.set( OpcToS5DataCfgUnitM5Model.FID_STRID,
-    // avStr( ModbusToS5CfgUnitM5LifecycleManager.generateStrid() ) );
-    //
-    // OpcToS5DataCfgUnit item =
-    // M5GuiUtils.askCreate( tsContext(), model(), initVals, cdi, lifecycleManager() );
-    // if( item != null ) {
-    // fillViewer( item );
-    // }
-    // break;
-    // }
-    //
-    // default:
-    // break;
-    // }
-    // }
-    //
-    // };
-    //
-    // IM5CollectionPanel<OpcToS5DataCfgUnit> opcToS5DataCfgUnitPanel =
-    // new M5CollectionPanelMpcModownWrapper<>( linksMpc, false );
-    //
-    // // Model of IP address
-    // IM5Model<ModbusDevice> ipAddresessModel = m5.getModel( ModbusDeviceM5Model.MODEL_ID, ModbusDevice.class );
-    // ModbusToS5CfgDocService service = ctx.get( ModbusToS5CfgDocService.class );
-    // IM5LifecycleManager<ModbusDevice> ipAddressLm = new ModbusDeviceM5LifecycleManager( ipAddresessModel, service );
-    //
-    // tabCfgUnitsItem.setControl( opcToS5DataCfgUnitPanel.createControl( tabSubFolder ) );
-    // // add label to display selected IP
-    // filterAddressLabel = new LabelContribution( "filterAddressLabelId", 200, EMPTY_STRING, SWT.NONE ); //$NON-NLS-1$
-    // linksMpc.toolbar().addContributionItem( filterAddressLabel );
-    // clearFilter( linksMpc.tree() );
-    //
-    // // create IP adddreses panel
-    // MultiPaneComponentModown<ModbusDevice> ipAddrsMpc =
-    // new MultiPaneComponentModown<>( ctx, ipAddresessModel, ipAddressLm.itemsProvider(), ipAddressLm ) {
-    //
-    // @Override
-    // protected ITsToolbar doCreateToolbar( ITsGuiContext aaContext, String aName, EIconSize aIconSize,
-    // IListEdit<ITsActionDef> aActs ) {
-    // int index = 1 + aActs.indexOf( ACDEF_ADD );
-    // aActs.insert( index, ACDEF_ADD_COPY );
-    //
-    // aActs.add( ACDEF_SEPARATOR );
-    // ITsToolbar toolbar = super.doCreateToolbar( aaContext, aName, aIconSize, aActs );
-    //
-    // toolbar.addListener( aActionId -> {
-    // // nop
-    // } );
-    //
-    // toolbar.setIconSize( EIconSize.IS_24X24 );
-    // return toolbar;
-    // }
-    //
-    // @Override
-    // protected void doProcessAction( String aActionId ) {
-    //
-    // switch( aActionId ) {
-    // case ACTID_ADD_COPY: {
-    // ModbusDevice selected = tree().selectedItem();
-    // ITsDialogInfo cdi = doCreateDialogInfoToAddItem();
-    // IM5BunchEdit<ModbusDevice> initVals = new M5BunchEdit<>( model() );
-    // initVals.fillFrom( selected, false );
-    // // новый strid
-    // initVals.set( ModbusDeviceM5Model.ID.id(), avStr( ModbusDeviceM5LifecycleManager.generateStrid() ) );
-    //
-    // ModbusDevice item = M5GuiUtils.askCreate( tsContext(), model(), initVals, cdi, lifecycleManager() );
-    // if( item != null ) {
-    // fillViewer( item );
-    // }
-    // break;
-    // }
-    //
-    // default:
-    // throw new TsNotAllEnumsUsedRtException( aActionId );
-    // }
-    // }
-    // };
-    //
-    // IM5CollectionPanel<ModbusDevice> ipAddrsPanel = new M5CollectionPanelMpcModownWrapper<>( ipAddrsMpc, false );
-    // tabIPAddrsItem.setControl( ipAddrsPanel.createControl( tabSubFolder ) );
-    //
-    // // select links tab
-    // tabSubFolder.setSelection( tabCfgUnitsItem );
+
+    IM5LifecycleManager<OpcToS5DataCfgUnit> linksLm = new S7ToS5CfgUnitM5LifecycleManager( linksModel, aSelDoc );
+
+    MultiPaneComponentModown<OpcToS5DataCfgUnit> linksMpc =
+        new MultiPaneComponentModown<>( ctx, linksModel, linksLm.itemsProvider(), linksLm ) {
+
+          @Override
+          protected ITsToolbar doCreateToolbar( ITsGuiContext aContext, String aName, EIconSize aIconSize,
+              IListEdit<ITsActionDef> aActs ) {
+            // add func create copy
+            int index = 1 + aActs.indexOf( ACDEF_ADD );
+            aActs.insert( index, ACDEF_ADD_COPY );
+            aActs.add( ACDEF_SEPARATOR );
+            aActs.add( OpcToS5DataCfgDocEditorPanel.ACDEF_GENERATE_FILE );
+            aActs.add( ACDEF_SEPARATOR );
+            ITsToolbar toolbar = super.doCreateToolbar( aContext, aName, aIconSize, aActs );
+
+            toolbar.addListener( aActionId -> {
+              // nop
+            } );
+
+            toolbar.setIconSize( EIconSize.IS_24X24 );
+            return toolbar;
+          }
+
+          @Override
+          protected void doProcessAction( String aActionId ) {
+
+            switch( aActionId ) {
+              case OpcToS5DataCfgDocEditorPanel.ACTID_GENERATE_FILE:
+                // FIXME
+                // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDlmFileFromCurrState( ctx ); // NB!
+                // ((ModbusToS5CfgUnitM5LifecycleManager)lifecycleManager()).generateDevFileFromCurrState( ctx );
+                break;
+              // case ACTID_FILTER_BY_ADDRESS:
+              // boolean checked = toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).isChecked();
+              // if( checked ) {
+              // // select IP
+              // ModbusDevice address = PanelModbusDeviceSelector.selectModbusDevice( tsContext(), selAddress );
+              // if( address == null ) {
+              // toolbar().getAction( ACTID_FILTER_BY_ADDRESS ).setChecked( false );
+              // }
+              // else {
+              // setNewIPAddress( tree(), address );
+              // }
+              // }
+              // else {
+              // clearFilter( tree() );
+              // }
+              // break;
+              // case ACTID_COPY_ALL: {
+              // // получим отфильтрованные элементы
+              // IList<OpcToS5DataCfgUnit> list2Copy = tree().filterManager().items();
+              // IListEdit<OpcToS5DataCfgUnit> newItems = new ElemArrayList<>();
+              // if( list2Copy.size() == 0 ) {
+              // break;
+              // }
+              // // popup dialogs to select new IP
+              // ModbusDevice newAddress = PanelModbusDeviceSelector.selectModbusDevice( ctx, selAddress );
+              // if( newAddress == null ) {
+              // break;
+              // }
+              // Skid newSkid = selectSkid( list2Copy.first().getDataGwids().first().skid(), ctx );
+              // if( newSkid == null ) {
+              // break;
+              // }
+              // for( OpcToS5DataCfgUnit sel : list2Copy ) {
+              // IM5BunchEdit<OpcToS5DataCfgUnit> initVals = new M5BunchEdit<>( model() );
+              // initVals.fillFrom( sel, false );
+              // // новый strid
+              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_STRID,
+              // avStr( ModbusToS5CfgUnitM5LifecycleManager.generateStrid() ) );
+              // IList<Gwid> gwids = initVals.get( OpcToS5DataCfgUnitM5Model.FID_GWIDS );
+              // IListEdit<Gwid> newGwids = new ElemArrayList<>();
+              // for( Gwid gwid4Copy : gwids ) {
+              // Gwid newGwid = Gwid.createRtdata( newSkid.classId(), newSkid.strid(), gwid4Copy.propId() );
+              // newGwids.add( newGwid );
+              // }
+              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_GWIDS, newGwids );
+              // // обновляем IP
+              // IList<ModbusNode> nodes = OpcUaUtils.convertToNodesList( sel.getDataNodes2() );
+              // IListEdit<ModbusNode> newNodes = new ElemArrayList<>();
+              // for( ModbusNode node : nodes ) {
+              // ModbusNode newNode = new ModbusNode( newAddress, node.getRegister(), node.getWordsCount(),
+              // node.getValueType(), node.getRequestType() );
+              // newNodes.add( newNode );
+              // }
+              // initVals.set( OpcToS5DataCfgUnitM5Model.FID_NODES, convertToAtomicList( newNodes ) ); // NB!
+              // // create new item
+              // OpcToS5DataCfgUnit item = lifecycleManager().create( initVals );
+              // newItems.add( item );
+              // }
+              // // добавляем в список и переключаем в новый фильтр
+              // fillViewer( newItems.first() );
+              // setNewIPAddress( tree(), newAddress );
+              // break;
+              // }
+              case ACTID_ADD_COPY: {
+                OpcToS5DataCfgUnit selected = tree().selectedItem();
+                ITsDialogInfo cdi = doCreateDialogInfoToAddItem();
+                IM5BunchEdit<OpcToS5DataCfgUnit> initVals = new M5BunchEdit<>( model() );
+                initVals.fillFrom( selected, false );
+                // новый strid
+                initVals.set( OpcToS5DataCfgUnitM5Model.FID_STRID,
+                    avStr( ModbusToS5CfgUnitM5LifecycleManager.generateStrid() ) );
+
+                OpcToS5DataCfgUnit item =
+                    M5GuiUtils.askCreate( tsContext(), model(), initVals, cdi, lifecycleManager() );
+                if( item != null ) {
+                  fillViewer( item );
+                }
+                break;
+              }
+
+              default:
+                break;
+            }
+          }
+
+        };
+
+    IM5CollectionPanel<OpcToS5DataCfgUnit> opcToS5DataCfgUnitPanel =
+        new M5CollectionPanelMpcModownWrapper<>( linksMpc, false );
+
+    tabCfgUnitsItem.setControl( opcToS5DataCfgUnitPanel.createControl( tabSubFolder ) );
+    // add label to display selected IP
+    filterAddressLabel = new LabelContribution( "filterAddressLabelId", 200, EMPTY_STRING, SWT.NONE ); //$NON-NLS-1$
+    linksMpc.toolbar().addContributionItem( filterAddressLabel );
+    clearFilter( linksMpc.tree() );
+
+    // select links tab
+    tabSubFolder.setSelection( tabCfgUnitsItem );
   }
 
   static IAvList convertToAtomicList( IList<ModbusNode> aNodeList ) {
@@ -513,7 +452,12 @@ public class S7ToS5CfgDocEditorPanel
 
       Path cfgFileFullPath = dir.resolve( file );
       generator.createBiL2Config( cfgFileFullPath.toString() );
+      aSelDoc.addDataUnits( generator.getUnits() );
       LoggerUtils.debug( "Конфигурационные файлы созданы, см. папку %s", cfgFileFullPath );
+
+      S7ToS5CfgDocService service = tsContext().get( S7ToS5CfgDocService.class );
+      service.saveCfgDoc( aSelDoc );
+
     }
     catch( Throwable ex ) {
       LoggerUtils.error( ex );
